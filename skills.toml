@@ -147,6 +147,11 @@ name = "simple-english"
 repo = "dmp-skills/simple-english"
 enabled = true
 
+[[skills.skill]]
+name = "aidocs"
+repo = "dmp-skills/aidocs"
+enabled = true
+
 [update]
 exclude = [
 ]

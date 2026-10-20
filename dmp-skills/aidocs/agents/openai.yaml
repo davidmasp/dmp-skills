@@ -1,0 +1,4 @@
+interface:
+  display_name: "Aidocs"
+  short_description: "Keep human docs concise and agent notes detailed"
+  default_prompt: "Use $aidocs to organize project documentation for people and agents."
