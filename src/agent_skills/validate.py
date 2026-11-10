@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+import yaml
+
 from .config import Config, Skill
 
 
@@ -64,18 +66,18 @@ def _validate_skill(skill: Skill, skill_path: Path) -> list[SkillValidationIssue
         elif frontmatter is not None:
             frontmatter_name = frontmatter.get("name")
             description = frontmatter.get("description")
-            if not frontmatter_name:
+            if not isinstance(frontmatter_name, str) or not frontmatter_name.strip():
                 add(skill_md, "frontmatter is missing non-empty name")
             elif frontmatter_name != skill.name:
                 add(skill_md, f"frontmatter name '{frontmatter_name}' does not match configured name '{skill.name}'")
-            if not description:
+            if not isinstance(description, str) or not description.strip():
                 add(skill_md, "frontmatter is missing non-empty description")
 
     issues.extend(_validate_layout(skill, skill_path))
     return issues
 
 
-def _read_frontmatter(path: Path) -> tuple[dict[str, str] | None, str | None]:
+def _read_frontmatter(path: Path) -> tuple[dict[str, object] | None, str | None]:
     lines = path.read_text(encoding="utf-8").splitlines()
     if not lines or lines[0].strip() != "---":
         return None, "SKILL.md must start with YAML frontmatter"
@@ -89,53 +91,13 @@ def _read_frontmatter(path: Path) -> tuple[dict[str, str] | None, str | None]:
     if end_index is None:
         return None, "frontmatter is missing closing ---"
 
-    frontmatter_lines = lines[1:end_index]
-    data, error = _parse_flat_yaml_mapping(frontmatter_lines)
-    if error is not None:
-        return None, f"frontmatter is invalid: {error}"
+    try:
+        data = yaml.safe_load("\n".join(lines[1:end_index]))
+    except yaml.YAMLError as exc:
+        return None, f"frontmatter is invalid: {exc}"
+    if not isinstance(data, dict):
+        return None, "frontmatter is invalid: expected a YAML mapping"
     return data, None
-
-
-def _parse_flat_yaml_mapping(lines: list[str]) -> tuple[dict[str, str], str | None]:
-    data: dict[str, str] = {}
-    line_index = 0
-    while line_index < len(lines):
-        raw_line = lines[line_index]
-        line_number = line_index + 2
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
-            line_index += 1
-            continue
-        if raw_line[:1].isspace():
-            return {}, f"line {line_number} uses nested content; expected key/value frontmatter"
-        if ":" not in line:
-            return {}, f"line {line_number} is missing ':'"
-        key, value = line.split(":", 1)
-        key = key.strip()
-        if not key:
-            return {}, f"line {line_number} has an empty key"
-        value = value.strip()
-        if value in {">", ">-", ">+", "|", "|-", "|+"}:
-            block_lines: list[str] = []
-            line_index += 1
-            while line_index < len(lines):
-                block_line = lines[line_index]
-                if block_line and not block_line[:1].isspace():
-                    break
-                block_lines.append(block_line.strip())
-                line_index += 1
-            separator = "\n" if value.startswith("|") else " "
-            data[key] = separator.join(block_lines).strip()
-            continue
-        data[key] = _unquote_scalar(value)
-        line_index += 1
-    return data, None
-
-
-def _unquote_scalar(value: str) -> str:
-    if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
-        return value[1:-1]
-    return value
 
 
 def _validate_layout(skill: Skill, skill_path: Path) -> list[SkillValidationIssue]:

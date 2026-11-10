@@ -45,6 +45,70 @@ class ValidateSkillsTests(unittest.TestCase):
             self.assertTrue(result.ok)
             self.assertEqual(result.checked, 1)
 
+    def test_validate_accepts_nested_upstream_metadata(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skill_dir = root / "skill"
+            skill_dir.mkdir()
+            (skill_dir / "SKILL.md").write_text(
+                textwrap.dedent(
+                    """
+                    ---
+                    name: web-design-guidelines
+                    description: Review UI code for Web Interface Guidelines compliance.
+                    metadata:
+                      author: vercel
+                      version: "1.0.0"
+                      argument-hint: <file-or-pattern>
+                    ---
+                    """
+                ).lstrip(),
+                encoding="utf-8",
+            )
+
+            result = validate_skills(_config(root, [Skill("web-design-guidelines", "skill", True)]))
+
+            self.assertTrue(result.ok, result.issues)
+
+    def test_validate_rejects_non_mapping_and_malformed_yaml_frontmatter(self) -> None:
+        for frontmatter in (
+            "",
+            "- name: skill\n- description: Test skill.",
+            "name: skill\ndescription: [unfinished",
+            "name: skill\ndescription: Test skill.\nmetadata: !!python/object:builtins.object {}",
+        ):
+            with self.subTest(frontmatter=frontmatter), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                skill_dir = root / "skill"
+                skill_dir.mkdir()
+                (skill_dir / "SKILL.md").write_text(f"---\n{frontmatter}\n---\n", encoding="utf-8")
+
+                result = validate_skills(_config(root, [Skill("skill", "skill", True)]))
+
+                self.assertEqual(len(result.issues), 1)
+                self.assertIn("frontmatter is invalid", result.issues[0].message)
+
+    def test_validate_requires_non_empty_text_fields(self) -> None:
+        for field in ("name", "description"):
+            for value in ("true", "42", "[]", "{}", '"   "'):
+                with self.subTest(field=field, value=value), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    skill_dir = root / "skill"
+                    skill_dir.mkdir()
+                    values = {"name": "skill", "description": "Test skill."}
+                    values[field] = value
+                    (skill_dir / "SKILL.md").write_text(
+                        f"---\nname: {values['name']}\ndescription: {values['description']}\n---\n",
+                        encoding="utf-8",
+                    )
+
+                    result = validate_skills(_config(root, [Skill("skill", "skill", True)]))
+
+                    self.assertEqual(
+                        [issue.message for issue in result.issues],
+                        [f"frontmatter is missing non-empty {field}"],
+                    )
+
     def test_validate_reports_missing_skill_md_and_ignores_disabled_skills(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -81,7 +81,7 @@ Enable only folders that satisfy this repo's validator:
 
 - The configured `repo` path exists and is a directory.
 - `SKILL.md` exists at the top level of the skill directory.
-- `SKILL.md` starts with YAML frontmatter containing only `name` and `description`.
+- `SKILL.md` starts with a YAML mapping containing non-empty text `name` and `description` fields. Nested upstream metadata is supported.
 - The frontmatter `name` matches the configured `[[skills.skill]].name`.
 - Optional agent metadata lives at `agents/openai.yaml`.
 - Top-level skill entries are limited to `SKILL.md`, `agents/`, `references/`, and `scripts/`.

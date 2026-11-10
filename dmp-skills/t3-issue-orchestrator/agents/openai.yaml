@@ -1,0 +1,7 @@
+interface:
+  display_name: "T3 Issue Orchestrator"
+  short_description: "Orchestrate issues in T3 worktree threads"
+  default_prompt: "Use $t3-issue-orchestrator to implement eligible issues in separate T3 Code worktree threads, merge and validate them locally, and hand them back for human review."
+
+policy:
+  allow_implicit_invocation: false
