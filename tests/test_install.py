@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from agent_skills.config import Config, Machine, Repository, Skill
 from agent_skills.git_ops import ensure_submodules_present, uninstall_submodule
-from agent_skills.install import install_skills
+from agent_skills.install import install_skills, prune_skills
 
 
 class InstallTests(unittest.TestCase):
@@ -172,6 +172,48 @@ class InstallTests(unittest.TestCase):
 
             self.assertEqual((explicit_target / "daily-notes").resolve(), source.resolve())
             self.assertEqual(result.target_dir, explicit_target.resolve())
+
+    def test_prune_removes_only_stale_links_into_repo(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            target = Path(tmp) / "claude-skills"
+            target.mkdir()
+            kept_source = root / "skills" / "kept"
+            kept_source.mkdir(parents=True)
+            removed_source = root / "skills" / "removed"
+            removed_source.mkdir(parents=True)
+            outside = Path(tmp) / "elsewhere"
+            outside.mkdir()
+
+            (target / "kept").symlink_to(kept_source, target_is_directory=True)
+            (target / "removed").symlink_to(removed_source, target_is_directory=True)
+            (target / "deleted-upstream").symlink_to(root / "skills" / "gone", target_is_directory=True)
+            (target / "foreign").symlink_to(outside, target_is_directory=True)
+            (target / "synced").mkdir()
+            (target / "rex").mkdir()
+
+            config = Config(
+                root=root,
+                default_target=Path(tmp) / "default-skills",
+                repositories={},
+                skills=[
+                    Skill(name="kept", repo="skills/kept", enabled=True),
+                    Skill(name="removed", repo="skills/removed", enabled=False),
+                ],
+                update_exclude=set(),
+            )
+
+            dry = prune_skills(config, target=str(target), dry_run=True)
+            self.assertEqual(len(dry.removed), 2)
+            self.assertTrue((target / "removed").is_symlink())
+
+            result = prune_skills(config, target=str(target))
+
+            self.assertEqual(len(result.removed), 2)
+            self.assertEqual(
+                sorted(path.name for path in target.iterdir()),
+                ["foreign", "kept", "rex", "synced"],
+            )
 
     def test_install_skills_rejects_unknown_machine(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

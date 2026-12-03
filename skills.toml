@@ -38,7 +38,7 @@ url = "https://github.com/vercel-labs/agent-skills.git"
 [[skills.skill]]
 name = "defuddle"
 repo = "external/kepano/obsidian-skills/skills/defuddle"
-enabled = true
+enabled = false
 
 [[skills.skill]]
 name = "obsidian-bases"
@@ -142,6 +142,11 @@ repo = "dmp-skills/typesafe-ai"
 enabled = true
 
 [[skills.skill]]
+name = "antipatterns"
+repo = "dmp-skills/antipatterns"
+enabled = true
+
+[[skills.skill]]
 name = "materials-methods"
 repo = "dmp-skills/materials-methods"
 enabled = true
@@ -159,11 +164,6 @@ enabled = true
 [[skills.skill]]
 name = "aidocs"
 repo = "dmp-skills/aidocs"
-enabled = true
-
-[[skills.skill]]
-name = "affinity"
-repo = "dmp-skills/affinity"
 enabled = true
 
 [[skills.skill]]

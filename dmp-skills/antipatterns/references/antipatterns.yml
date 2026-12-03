@@ -1,0 +1,118 @@
+# Derived from fqbc/ai_test_data/ai-antipatterns/rules/{r,python,rust}.yml.
+rules:
+  - id: ai-r-script-main-at-eof
+    languages: [r]
+    severity: WARNING
+    message: >-
+      Avoid wrapping an R script in a main()/run_main() function and calling
+      it at the end. Keep the script's execution flow at top level and put
+      reusable operations in smaller named functions.
+    # PCRE2: capture a named function definition; \K reports only the final
+    # call, while \1 requires its name to match the definition.
+    pattern-regex: '(?m)^[ \t]*(main|run_main|main_script)[ \t]*(?:<-|=)[ \t]*function[ \t]*\([\s\S]*?^[ \t]*\K\1[ \t]*\([^\r\n]*\)[ \t]*(?:\#[^\r\n]*)?[ \t]*(?:\r?\n[ \t]*)*\z'
+    metadata:
+      category: architecture
+      confidence: MEDIUM
+      rationale: 'Avoid Python-style main wrappers in R scripts.'
+
+  - id: ai-r-no-suppress-warnings
+    languages: [r]
+    severity: ERROR
+    message: >-
+      Do not use suppressWarnings(). Warnings should remain visible so
+      unexpected problems are easy to diagnose.
+    pattern: suppressWarnings(...)
+    metadata:
+      category: observability
+      confidence: HIGH
+
+  - id: ai-r-no-suppress-messages
+    languages: [r]
+    severity: WARNING
+    message: >-
+      Do not use suppressMessages(). Preserve diagnostic messages during
+      interactive and scripted execution.
+    pattern: suppressMessages(...)
+    metadata:
+      category: observability
+      confidence: HIGH
+
+  - id: ai-r-no-suppress-package-startup-messages
+    languages: [r]
+    severity: WARNING
+    message: >-
+      Do not use suppressPackageStartupMessages(). Load packages without
+      hiding their startup messages.
+    pattern: suppressPackageStartupMessages(...)
+    metadata:
+      category: observability
+      confidence: HIGH
+
+  - id: ai-r-no-showwarnings-false
+    languages: [r]
+    severity: ERROR
+    message: >-
+      Do not pass showWarnings = FALSE. Preserve warnings from filesystem
+      operations and other functions; omit the argument or use TRUE.
+    pattern: $FUNC(..., showWarnings = FALSE, ...)
+    metadata:
+      category: observability
+      confidence: HIGH
+
+  - id: ai-r-no-global-warning-disable
+    languages: [r]
+    severity: ERROR
+    message: >-
+      Do not disable warnings globally with options(warn = $SETTING).
+      Keep R warnings enabled.
+    patterns:
+      - pattern: options(warn = $SETTING)
+      - metavariable-regex:
+          metavariable: $SETTING
+          regex: '^-[0-9]+L?$'
+    metadata:
+      category: observability
+      confidence: HIGH
+
+  - id: ai-r-no-setwd
+    languages: [r]
+    severity: INFO
+    message: >-
+      Avoid setwd() in reproducible scripts. Prefer paths relative to
+      the project root or explicit input/output paths.
+    pattern: setwd(...)
+    metadata:
+      category: reproducibility
+      confidence: HIGH
+
+  - id: ai-python-no-silent-except
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Do not silently discard exceptions with pass. Handle the condition,
+      log useful context, or let the exception propagate.
+    pattern-either:
+      - pattern: |
+          try:
+              ...
+          except:
+              pass
+      - pattern: |
+          try:
+              ...
+          except $EXCEPTION:
+              pass
+    metadata:
+      category: observability
+      confidence: HIGH
+
+  - id: ai-rust-review-unwrap
+    languages: [rust]
+    severity: INFO
+    message: >-
+      Review .unwrap(): it panics on None/Err. Prefer explicit error
+      propagation, contextual handling, or a justified invariant.
+    pattern: $EXPR.unwrap()
+    metadata:
+      category: robustness
+      confidence: MEDIUM

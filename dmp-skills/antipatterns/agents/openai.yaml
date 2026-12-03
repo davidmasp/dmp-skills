@@ -1,0 +1,7 @@
+interface:
+  display_name: "Antipatterns"
+  short_description: "Fix safe Semgrep findings and justify exceptions"
+  default_prompt: "Use $antipatterns to scan this code with Semgrep, fix safe findings, and justify any task-required exceptions."
+
+policy:
+  allow_implicit_invocation: false

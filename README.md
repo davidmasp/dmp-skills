@@ -154,6 +154,25 @@ Force replacement of conflicting targets:
 uv run dmp-skills install --force
 ```
 
+Remove stale links (skills that were disabled or removed from `skills.toml`). Only symlinks that point into this repository are removed; real directories and other links are left alone:
+
+```bash
+uv run dmp-skills prune --dry-run
+uv run dmp-skills prune
+```
+
+## Claude Code
+
+Claude Code reads `~/.claude/skills`, not `~/.agents/skills`. The `justfile` runs each step on both targets:
+
+```bash
+just install          # configured target + ~/.claude/skills
+just prune --dry-run  # list stale links in both
+just sync             # prune, then install, in both
+```
+
+The Claude run uses `--target`, so per-machine and per-skill overrides do not apply to it: every enabled skill is linked straight into `~/.claude/skills`.
+
 ## Update All Submodules
 
 ```bash
@@ -192,7 +211,7 @@ uv run python -m unittest discover -s tests
 uv run dmp-skills uninstall-submodule obsidian
 ```
 
-This deinitializes the configured submodule, removes it from the index and working tree, and deletes its cached checkout under `.git/modules/`.
+This deinitializes the configured submodule, removes it from the index and working tree, and deletes its cached checkout under `.git/modules/`. It does not remove installed links; remove the repository's skills from `skills.toml` and run `just prune` afterwards.
 
 ## Notes
 

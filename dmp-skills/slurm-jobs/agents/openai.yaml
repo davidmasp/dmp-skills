@@ -1,0 +1,6 @@
+interface:
+  display_name: "Slurm Jobs"
+  short_description: "Plan single-node Slurm jobs and arrays"
+  default_prompt: "Use $slurm-jobs to check cluster limits and draft a single-node batch job or job array."
+policy:
+  allow_implicit_invocation: false

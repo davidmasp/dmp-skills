@@ -146,6 +146,53 @@ def install_skills(
     )
 
 
+@dataclass(frozen=True)
+class PruneResult:
+    target_dirs: tuple[Path, ...]
+    removed: list[str]
+
+
+def _link_points_into(link: Path, root: Path) -> bool:
+    destination = Path(os.path.normpath(link.parent / os.readlink(link)))
+    roots = (root, root.resolve())
+    return any(path.is_relative_to(base) for path in (destination, destination.resolve()) for base in roots)
+
+
+def prune_skills(
+    config: Config,
+    target: str | None = None,
+    machine: str | None = None,
+    dry_run: bool = False,
+) -> PruneResult:
+    """Remove symlinks into this repository that no enabled skill expects.
+
+    Only symlinks whose destination lies inside the config root are touched, so
+    real directories and links managed by other tools are always left alone.
+    """
+    if machine is not None and machine not in config.machines:
+        raise ValueError(f"Unknown machine '{machine}' in configuration")
+
+    records = build_install_records(config, enabled_only=True, target=target, machine=machine)
+    expected = {record.target for record in records}
+    target_dirs = {record.target.parent for record in records}
+    target_dirs.add(resolve_target_directory(config, target=target, machine=machine))
+
+    removed: list[str] = []
+    for target_dir in sorted(target_dirs):
+        if not target_dir.is_dir():
+            continue
+        for entry in sorted(target_dir.iterdir()):
+            if not entry.is_symlink() or entry in expected:
+                continue
+            if not _link_points_into(entry, config.root):
+                continue
+            removed.append(f"{entry} -> {os.readlink(entry)}")
+            if not dry_run:
+                entry.unlink()
+
+    return PruneResult(target_dirs=tuple(sorted(target_dirs)), removed=removed)
+
+
 def render_install_summary(result: InstallResult, console: Console) -> None:
     targets = ", ".join(str(target_dir) for target_dir in result.target_dirs)
     summary = Table(title=f"Install summary: {targets}")
