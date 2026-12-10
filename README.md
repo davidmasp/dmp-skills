@@ -53,8 +53,8 @@ Each repository entry must define both a local `path` and its upstream `url`:
 
 ```toml
 [repositories.obsidian]
-path = "external/obsidian-skills"
-url = "https://github.com/kepano/obsidian-skills"
+path = "external/obsidianmd/obsidian-skills"
+url = "https://github.com/obsidianmd/obsidian-skills.git"
 ```
 
 Each skill entry defines the full source path to link, and `name` becomes the directory name under the target base:

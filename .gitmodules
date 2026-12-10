@@ -1,6 +1,3 @@
-[submodule "external/kepano/obsidian-skills"]
-	path = external/kepano/obsidian-skills
-	url = https://github.com/kepano/obsidian-skills.git
 [submodule "external/mattpocock/skills"]
 	path = external/mattpocock/skills
 	url = https://github.com/mattpocock/skills.git
@@ -16,3 +13,6 @@
 [submodule "external/vercel-labs/agent-skills"]
 	path = external/vercel-labs/agent-skills
 	url = https://github.com/vercel-labs/agent-skills.git
+[submodule "external/obsidianmd/obsidian-skills"]
+	path = external/obsidianmd/obsidian-skills
+	url = https://github.com/obsidianmd/obsidian-skills.git

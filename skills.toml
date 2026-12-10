@@ -4,8 +4,8 @@ default_target = "~/.agents/skills"
 [machines.fht]
 
 [repositories.obsidian]
-path = "external/kepano/obsidian-skills"
-url = "https://github.com/kepano/obsidian-skills.git"
+path = "external/obsidianmd/obsidian-skills"
+url = "https://github.com/obsidianmd/obsidian-skills.git"
 
 [repositories.mattpocock]
 path = "external/mattpocock/skills"
@@ -37,22 +37,27 @@ url = "https://github.com/vercel-labs/agent-skills.git"
 
 [[skills.skill]]
 name = "defuddle"
-repo = "external/kepano/obsidian-skills/skills/defuddle"
+repo = "external/obsidianmd/obsidian-skills/plugins/obsidian/skills/defuddle"
 enabled = false
 
 [[skills.skill]]
 name = "obsidian-bases"
-repo = "external/kepano/obsidian-skills/skills/obsidian-bases"
+repo = "external/obsidianmd/obsidian-skills/plugins/obsidian/skills/obsidian-bases"
 enabled = true
 
 [[skills.skill]]
 name = "obsidian-cli"
-repo = "external/kepano/obsidian-skills/skills/obsidian-cli"
+repo = "external/obsidianmd/obsidian-skills/plugins/obsidian/skills/obsidian-cli"
 enabled = true
 
 [[skills.skill]]
 name = "obsidian-markdown"
-repo = "external/kepano/obsidian-skills/skills/obsidian-markdown"
+repo = "external/obsidianmd/obsidian-skills/plugins/obsidian/skills/obsidian-markdown"
+enabled = true
+
+[[skills.skill]]
+name = "knap"
+repo = "external/obsidianmd/obsidian-skills/plugins/obsidian/skills/knap"
 enabled = true
 
 [[skills.skill]]
