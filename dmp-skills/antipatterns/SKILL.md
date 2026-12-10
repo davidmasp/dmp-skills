@@ -1,6 +1,7 @@
 ---
 name: antipatterns
 description: Review R, Python, and Rust code with bundled Semgrep antipattern rules, fix findings that are safe to correct, and justify task-required exceptions. Use only when the user explicitly invokes $antipatterns or requests this skill.
+disable-model-invocation: true
 ---
 
 # Antipatterns

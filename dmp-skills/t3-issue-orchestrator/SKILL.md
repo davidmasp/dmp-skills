@@ -1,6 +1,7 @@
 ---
 name: t3-issue-orchestrator
 description: Explicitly orchestrate GitHub or GitLab issues through separate T3 Code worktree threads, review and merge their commits locally, and hand open issues back for human review. Use only when invoked as $t3-issue-orchestrator; honor narrower requests such as triage-only.
+disable-model-invocation: true
 ---
 
 # T3 Issue Orchestrator

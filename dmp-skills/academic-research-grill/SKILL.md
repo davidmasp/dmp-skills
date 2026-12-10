@@ -1,6 +1,7 @@
 ---
 name: academic-research-grill
 description: A focused grilling session for academic research projects. Use when planning or stress-testing a thesis, paper, experiment, study, literature review, grant, or other research outcome and the necessary path to completion needs clarification.
+disable-model-invocation: true
 ---
 
 # Academic Research Grill

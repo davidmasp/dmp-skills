@@ -10,6 +10,7 @@ description: >
   Applications include routing, ranking, extraction, verification, and
   interactive experiences; these are starting points, not the limits.
   Read live docs and cookbooks to find useful patterns and discover new combinations.
+disable-model-invocation: true
 ---
 # Build with TypeSafe
 

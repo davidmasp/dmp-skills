@@ -1,6 +1,7 @@
 ---
 name: gprofiler-gost
 description: Run g:Profiler g:GOSt functional enrichment for user-supplied gene lists, including gene symbols, protein names, and Ensembl identifiers. Use when a user asks to perform GO enrichment, pathway enrichment, or g:GOSt analysis from a pasted list of genes or IDs, and when Codex should call the g:Profiler API and summarize the significant terms.
+disable-model-invocation: true
 ---
 
 # g:GOSt Enrichment

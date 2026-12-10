@@ -1,6 +1,7 @@
 ---
 name: simple-english
 description: Write or revise text in simple English in the style of ASD-STE100 when explicitly requested.
+disable-model-invocation: true
 ---
 
 # Simple English

@@ -1,6 +1,7 @@
 ---
 name: uv-pep723
 description: Develop standalone Python scripts as uv-compatible PEP 723 files with inline dependencies, a uv run shebang, and runnable verification. Use when a coding task should produce a self-contained Python script rather than a project-managed package.
+disable-model-invocation: true
 ---
 
 # UV PEP 723 Script

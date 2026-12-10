@@ -1,6 +1,7 @@
 ---
 name: remindctl
 description: Manage Apple Reminders through the remindctl CLI, using the user's existing lists and routing conventions. Use for creating, finding, editing, completing, or deleting reminders, and transferring Obsidian tasks, papers, or 3D printing notes into Reminders.
+disable-model-invocation: true
 ---
 
 # Apple Reminders with remindctl

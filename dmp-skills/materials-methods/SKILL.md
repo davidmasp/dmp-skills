@@ -2,6 +2,7 @@
 name: materials-methods
 description: Use only when the user explicitly invokes materials-methods to draft a publication-style Materials and Methods document from an analysis folder, script project, or pipeline.
 metadata: {"opencode/autoinvoke": "false"}
+disable-model-invocation: true
 ---
 
 # Materials and Methods

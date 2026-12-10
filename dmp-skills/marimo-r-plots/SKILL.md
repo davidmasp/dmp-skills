@@ -1,6 +1,7 @@
 ---
 name: marimo-r-plots
 description: "Explicit-only integration skill for running R/ggplot2 code through rpy2 and displaying the resulting figures in marimo notebooks. Use when explicitly invoked as $marimo-r-plots. Default to static plots; implement interactive controls or reactive redraws only when the user explicitly requests them, even though the bundled example includes interaction."
+disable-model-invocation: true
 ---
 
 # R plots in marimo

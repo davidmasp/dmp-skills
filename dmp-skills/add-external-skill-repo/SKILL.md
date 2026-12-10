@@ -1,6 +1,7 @@
 ---
 name: add-external-skill-repo
 description: Add or explain external skill repositories in this dmp-skills repo. Use when Codex needs to configure third-party skill collections as Git submodules, update `skills.toml`, select compatible skill folders, configure global or machine-specific install targets, install enabled skills as symlinks, validate external skill compatibility, or give repo-specific guidance for examples such as `mattpocock/skills`.
+disable-model-invocation: true
 ---
 
 # Add External Skill Repo

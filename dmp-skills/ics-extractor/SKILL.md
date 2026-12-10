@@ -1,6 +1,7 @@
 ---
 name: ics-extractor
 description: Extract calendar events from unstructured or semi-structured text and generate valid RFC 5545 iCalendar (.ics) files, one event per file, with event metadata and configurable reminders. Use when users ask to parse schedules, meetings, appointments, or event lists into individual calendar invite files.
+disable-model-invocation: true
 ---
 
 # ICS Extractor

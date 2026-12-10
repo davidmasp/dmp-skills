@@ -56,6 +56,8 @@ description: Clear trigger description explaining what the skill does and when t
 
 `description` is the trigger surface, so include the usage contexts there rather than in a "when to use" section in the body.
 
+For explicit-only skills, also add `disable-model-invocation: true` to the frontmatter. Claude Code and pi read this key; Codex reads `policy.allow_implicit_invocation: false` in `agents/openai.yaml`. Set both so every agent treats the skill the same way.
+
 Keep `agents/openai.yaml` aligned with the skill:
 
 ```yaml
