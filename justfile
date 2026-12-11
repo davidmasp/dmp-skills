@@ -5,8 +5,19 @@ claude_target := "~/.claude/skills"
 default:
     @just --list
 
+# Check out submodules that are not initialized yet (fresh clones); leaves initialized ones at their current commit
+init:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    missing=$(git submodule status | awk '/^-/ {print $2}')
+    if [ -z "$missing" ]; then
+        echo "All submodules already initialized."
+        exit 0
+    fi
+    git submodule update --init --recursive -- $missing
+
 # Link enabled skills into the configured target and into Claude Code (extra args, e.g. --machine fht, go to both runs)
-install *args:
+install *args: init
     uv run dmp-skills install {{args}}
     uv run dmp-skills install --target {{claude_target}} {{args}}
 
