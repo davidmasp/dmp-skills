@@ -1,4 +1,4 @@
-# T3 threads, bases, and implementation briefs
+# T3 threads
 
 Read before launching implementation. Discover available T3 tools and inspect their live schemas/guidance; examples below describe decisions, not a frozen tool contract. Do not invoke a launch just to test availability.
 
@@ -14,16 +14,7 @@ Confirm the T3 project corresponds to the target root checkout. Omit `projectId`
 
 ## Bases and launch
 
-Inspect the remote's default branch (repository metadata and Git refs, not an assumed `main`/`master`). Fetch/update only the required refs when permitted, without discarding local commits. Respect the user's requested base first:
-
-| Work | `baseRef` | `startFromOrigin` |
-| --- | --- | --- |
-| Independent; no requested base | Remote default as `origin/<default-branch>` | `true` |
-| No remote, after user-resolved host/repo preflight | Actual local default branch | `false` |
-| Required unpublished commits or dependent work | Actual local branch/ref containing prerequisites | `false` |
-| Explicit user base | Requested, resolved ref; preserve any required local commits | `false` for local/unpublished bases; `true` only for a requested remote base |
-
-Default dependents start after prerequisite integration/validation on the local integration branch. Record its full base SHA and verify prerequisites are reachable; never refresh from a stale remote in place of required local commits. Multiple prerequisites must all be available on the chosen base before launch. If a requested base conflicts with essential prerequisites, resolve that conflict before starting.
+Choose the base from [worker bases](worker-briefs.md#bases). Express a **remote** base as `startFromOrigin: true` and a **local** base as `startFromOrigin: false`.
 
 Use `workspaceStrategy = {type: "worktree", branch: <unique-issue-branch>, baseRef: <resolved-ref>, startFromOrigin: <decision>}`. Do not run `git worktree add` or ask the worker to create/move its checkout. Generate and retain a `clientRequestId` before each launch; retry a failed/lost launch with the **same** ID to avoid duplicates. Allow at most two launch retries, then reconcile through supported thread reads/listing and report unresolved status instead of creating another thread.
 
@@ -31,15 +22,7 @@ Record returned `threadId`, `runId`, `link`, selected model/options, and subsequ
 
 ## Brief contents
 
-Give each worker a self-contained task, adapted to the issue:
-
-- Source issue URL and a rewritten explanation of the problem and user-visible result.
-- Acceptance criteria and relevant edge cases; distinguish requirements from assumptions.
-- Repo/worktree context, applicable guidance, precise base/prerequisite SHAs, relevant paths/code, and known baseline failures.
-- Scope boundaries, tests/checks needed for the behavior, and any cross-issue coordination.
-- One focused implementation commit, following repo commit conventions, with a clean worktree. Amend/squash corrections within that issue branch. If already implemented, verify existing evidence and add regression coverage only if useful; never create an empty commit.
-- Handback: summary, full implementation or existing SHA, branch, absolute worktree path, check commands/results, limitations, and blockers.
-- The orchestrator owns issue comments/labels/state, review, and root integration. No recursive delegation, push, PR creation, issue mutations, root merges, or unrelated changes without separate user instruction.
+Write each worker's brief as described in [implementation briefs](worker-briefs.md#brief-contents).
 
 ## Follow-up and completion
 

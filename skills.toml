@@ -172,8 +172,8 @@ repo = "dmp-skills/aidocs"
 enabled = true
 
 [[skills.skill]]
-name = "t3-issue-orchestrator"
-repo = "dmp-skills/t3-issue-orchestrator"
+name = "issue-orchestrator"
+repo = "dmp-skills/issue-orchestrator"
 enabled = true
 
 [update]
