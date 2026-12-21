@@ -1,10 +1,13 @@
 ---
 name: slurm-jobs
-description: Inspect Slurm defaults and resource limits on scientific HPC clusters, then draft or submit single-node sbatch jobs and arrays of independent tasks. Covers non-interactive, non-MPI workloads.
-disable-model-invocation: true
+description: Inspect Slurm defaults and resource limits on scientific HPC clusters, then draft or submit single-node sbatch jobs and arrays of independent tasks. Use when the user wants to run, size, write, or submit a batch job on a Slurm cluster (sbatch, job arrays, partitions, QoS, sinfo/scontrol checks). Covers non-interactive, non-MPI workloads.
 ---
 
 # Slurm Jobs
+
+## Protect remote secrets
+
+- Never read, print, `cat`, `grep`, `source`, or copy any `.env` file or similar secrets file (credentials, tokens, keys) on a remote server or HPC cluster. If a value from one is needed, stop and ask the user for it.
 
 ## Choose the job shape
 

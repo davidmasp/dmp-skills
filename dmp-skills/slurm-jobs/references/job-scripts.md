@@ -20,7 +20,7 @@ set -euo pipefail
 exec ./analyze --threads "$SLURM_CPUS_PER_TASK" input.tsv result.tsv
 ```
 
-`--mem` sets memory per node. Set the application's own thread or worker count within `SLURM_CPUS_PER_TASK` and account for any nested parallelism. Check relevant `SBATCH_*` variables and command-line flags for overrides. Environment options override script directives, and command-line options override both. When relying on the cluster default, omit `--partition` and ensure `SBATCH_PARTITION` is unset for the submission.
+`--mem` sets memory per node. Set the application's own thread or worker count within `SLURM_CPUS_PER_TASK` and account for any nested parallelism. Check relevant `SBATCH_*` variables and command-line flags for overrides, but never read, `source`, or copy a `.env` or similar secrets file to find them; ask the user instead. Environment options override script directives, and command-line options override both. When relying on the cluster default, omit `--partition` and ensure `SBATCH_PARTITION` is unset for the submission.
 
 Submit from the directory containing the script. Slurm resolves the relative log paths against the job's working directory, which defaults to the submission directory. Slurm's directory override is `--chdir`. If a justified override is necessary, use literal absolute log paths in the script's directory.
 

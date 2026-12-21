@@ -1,6 +1,6 @@
 # Inspect the target cluster
 
-Run these read-only commands in the intended Slurm environment. Check `sbatch --version` and the cluster's local man pages if its version differs from the online manuals. Use the site guide or ask for command output when access is unavailable.
+Run these read-only commands in the intended Slurm environment. Check `sbatch --version` and the cluster's local man pages if its version differs from the online manuals. Use the site guide or ask for command output when access is unavailable. Never read, print, `cat`, `grep`, `source`, or copy a `.env` or similar secrets file on the cluster; ask the user for any value you need from one.
 
 ## Partition defaults and node capacity
 
