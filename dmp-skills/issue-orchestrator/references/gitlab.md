@@ -13,7 +13,7 @@ glab api --hostname "$issue_host" user
 glab repo view "$issue_repo" --output json
 ```
 
-Never use `--show-token`. Parse `username` from the authenticated `/user` response; do not hardcode it, infer it from Git author config, or substitute an assignee. Confirm repo metadata matches origin and retain its numeric ID and `default_branch`. Full repository URLs and `api --hostname` avoid routing a self-hosted project to gitlab.com. Respect the configured API endpoint/scheme/port; if unresolved, ask instead of guessing or trying gh.
+Never use `--show-token`. Parse `username` from the authenticated `/user` response; do not hardcode it, infer it from Git author config, or substitute an assignee. Confirm repo metadata matches origin and retain its numeric ID, `default_branch`, and `web_url` for commit links (`<web_url>/-/commit/<full-sha>`). Full repository URLs and `api --hostname` avoid routing a self-hosted project to gitlab.com. Respect the configured API endpoint/scheme/port; if unresolved, ask instead of guessing or trying gh.
 
 ## Exhaustive selection and context
 

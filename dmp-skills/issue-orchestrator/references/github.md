@@ -13,7 +13,7 @@ gh api --hostname "$issue_host" user --jq .login
 gh api --hostname "$issue_host" "repos/$issue_path"
 ```
 
-`--no-refresh` keeps this auth check read-only; omit only if unsupported and use an equivalent non-mutating check. Never use `--show-token`. Require a successful authenticated identity response; public repo readability alone is insufficient. Compare returned repo identity with origin, and retain `default_branch` for base selection. With `gh auth status --json`, zero exit status does not prove valid authentication: inspect the result as well.
+`--no-refresh` keeps this auth check read-only; omit only if unsupported and use an equivalent non-mutating check. Never use `--show-token`. Require a successful authenticated identity response; public repo readability alone is insufficient. Compare returned repo identity with origin, and retain `default_branch` for base selection and `html_url` for commit links (`<html_url>/commit/<full-sha>`). With `gh auth status --json`, zero exit status does not prove valid authentication: inspect the result as well.
 
 ## Exhaustive selection and context
 

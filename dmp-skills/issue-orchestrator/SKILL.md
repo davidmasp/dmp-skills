@@ -1,12 +1,21 @@
 ---
 name: issue-orchestrator
-description: Explicitly orchestrate GitHub or GitLab issues through separate worktree workers in T3 Code or Orca, review and merge their commits locally, and hand open issues back for human review. Use only when invoked as $issue-orchestrator; honor narrower requests such as triage-only.
+description: Explicitly orchestrate GitHub or GitLab issues through separate worktree workers in T3 Code or Orca, review and merge their commits locally, optionally push them, and hand open issues back for human review. Use only when invoked as $issue-orchestrator; honor narrower requests such as triage-only.
 disable-model-invocation: true
 ---
 
 # Issue Orchestrator
 
-Explicit invocation authorizes this workflow within the user's scope: one new top-level worker in a separate backend-created worktree per actionable selected issue, followed by orchestrator review, local Git merge, validation, and issue handoff. Honor explicit issue lists, filters, base branches, model preferences, and narrower modes. Triage-only does not launch implementation workers or perform success handoffs. Pushing, publishing, PR creation, and closing issues require separate authorization.
+Explicit invocation authorizes this workflow within the user's scope: one new top-level worker in a separate backend-created worktree per actionable selected issue, followed by orchestrator review, local Git merge, validation, and issue handoff. Honor explicit issue lists, filters, base branches, model preferences, and narrower modes. Triage-only does not launch implementation workers or perform success handoffs. Pushing the integration branch follows the publish mode in section 0; other pushes, PR/MR creation, and closing issues require separate authorization.
+
+## 0. Settle the publish mode before anything else
+
+Decide the publish mode from the user's request alone, before any tool call:
+
+- **Push:** the request explicitly asks to push before commenting, for example "push changes before commenting resolution on the issues". Each validated integration is pushed before its issue comment (section 4).
+- **Local:** the request explicitly says not to push, for example "keep it local" or "do not push". Nothing is pushed, and comments state that the commit is local/unpublished.
+
+If the request states neither, or is ambiguous or contradictory, **stop and ask the user** to choose Push or Local. Do nothing else until they answer: no preflight, issue reads, launches, or mutations. Triage-only runs integrate nothing and skip this question. Record the mode and report it at the end. Push mode authorizes only the integration-branch push in section 4; force-pushes, other refs, PR/MR creation, and closing issues still need separate authorization. Workers never push.
 
 ## 1. Gate all issue work on preflight
 
@@ -30,7 +39,7 @@ Inspect root HEAD, branch, index, unstaged/untracked edits, and the intended int
 
 Maintain a compact ledger, updating it at each transition:
 
-| Issue/link | Prerequisites/status | Provider/model/options | Worker link/IDs (T3 thread/run or Orca run/dispatch) | Worktree/branch/base | Implementation SHA | Integrated SHA | Checks/handoff |
+| Issue/link | Prerequisites/status | Provider/model/options | Worker link/IDs (T3 thread/run or Orca run/dispatch) | Worktree/branch/base | Implementation SHA | Integrated SHA | Checks/push/handoff |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 
 Assess intent, scope, acceptance criteria, readiness, and dependencies. Parallelize independent issues within capacity. Launch dependents after prerequisites have been integrated and validated, using that actual local base. Ordering is a scheduling decision, not a blocker. Do not silently implement an unselected prerequisite; clarify scope if essential.
@@ -58,14 +67,24 @@ Integrate in dependency order into the requested original/root checkout and inte
 
 Recheck root state before every integration. Check base ancestry and the proposed merge delta: required baseline/prerequisite history must already be integrated; do not fold unrelated base commits into an issue's squash commit. Resolve base discrepancies within the authorized scope before merging. Keep user edits out of issue commits; if safe integration cannot preserve them, leave integration pending and obtain the needed user decision while continuing unaffected work. Resolve routine conflicts preserving both intended changes. Inspect the resulting diff/history and retest the combined result. A failed merge/check remains integration or validation pending, not complete.
 
-Merging never removes the worker's worktree; leave it for human review. Record worker and final integrated SHAs separately: squashing changes the SHA. Reports and issue comments use the **final integrated SHA**. Avoid issue-closing commit/PR keywords. Do not push or publish without authorization.
+Merging never removes the worker's worktree; leave it for human review. Record worker and final integrated SHAs separately: squashing changes the SHA. Reports and issue comments use the **final integrated SHA**. Avoid issue-closing commit/PR keywords.
+
+### Publish (Push mode only)
+
+After an issue's integration and validation succeed, and before its issue comment:
+
+1. Push to the integration branch's configured upstream on the preflight remote. If it has no upstream or the upstream points elsewhere, ask before pushing.
+2. Before the first push of the run, fetch the upstream and list `git log <upstream>..<integration-branch>`. Every listed commit must be one of this run's integrated issue commits. If the user's own unpushed commits are there, ask before publishing them.
+3. Run `git push <remote> <integration-branch>`. Push only that branch; never force-push and never push worker branches. Pushing after each issue or after several consecutive validated issues are both fine, as long as each push happens before those issues' comments.
+4. If the push is rejected because the remote moved, do not rebase or merge the remote changes on your own; rebasing would change integrated SHAs. Mark the affected issues **publish pending**, hold their comments, ask the user how to reconcile, and continue work that does not need publishing.
+5. Verify that the remote branch contains each final integrated SHA (fetch, then `git merge-base --is-ancestor <sha> <upstream>`). For an already satisfied issue, its existing SHA must also be on the remote.
 
 ## 5. Hand successful work back to a human
 
-Only after review, integration (or verified existing satisfaction), and validation succeed:
+Only after review, integration (or verified existing satisfaction), validation, and in Push mode publication succeed:
 
-1. Re-read issue state. If another actor closed the issue or changed its scope/eligibility, reconcile before mutating it; do not reopen it automatically. Through the same utility, post a concise comment with actual work/evidence, full final integrated SHA, tests/results, and real limitations. Explicitly state when the commit is local/unpublished.
+1. Re-read issue state. If another actor closed the issue or changed its scope/eligibility, reconcile before mutating it; do not reopen it automatically. Through the same utility, post a concise comment with actual work/evidence, full final integrated SHA, tests/results, and real limitations. In Push mode, link the pushed commit using the host reference's commit URL; in Local mode, explicitly state that the commit is local/unpublished.
 2. After the comment is confirmed, **add `human` and remove `agent`** (with Orca, also update the workspace's local tag/status), preserving all unrelated labels. Ensure necessary labels exist if creation is authorized; do not overwrite existing label definitions. Remove `blocked` only if this run applied it and its reason is now resolved. Never clear an unresolved blocker. Leave the issue **open** unless the user explicitly requests closing.
 3. Verify the final comment, labels, and state. After ambiguous/partial failures, re-read before retrying; do not duplicate comments or workers. Allow at most two retries of a failed external mutation after reconciliation, then report the unresolved failure. An integrated implementation with failed comment/labels is a handoff failure, not unimplemented work.
 
-Finish with per-issue outcomes, final integrated commits (or existing evidence), returned worker links/handles verbatim (T3 links, Orca workspace selectors and dispatch IDs), validation, blockers/failures, and local-versus-pushed status. Include pending integrations and partial handoffs explicitly.
+Finish with per-issue outcomes, final integrated commits (or existing evidence), returned worker links/handles verbatim (T3 links, Orca workspace selectors and dispatch IDs), validation, blockers/failures, and local-versus-pushed status. Include the publish mode, pending integrations, publish-pending issues, and partial handoffs explicitly.
