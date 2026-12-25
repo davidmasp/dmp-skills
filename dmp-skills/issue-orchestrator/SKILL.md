@@ -1,16 +1,25 @@
 ---
 name: issue-orchestrator
-description: Explicitly orchestrate GitHub or GitLab issues through separate worktree workers in T3 Code or Orca, review and merge their commits locally, optionally push them, and hand open issues back for human review. Use only when invoked as $issue-orchestrator; honor narrower requests such as triage-only.
+description: Explicitly orchestrate GitHub or GitLab issues through separate worktree workers in T3 Code or Orca, review and merge their commits locally, optionally push them, and hand open issues back for human review. Also has an explore mode that opens read-only discussion threads for issues labeled explore and turns approved proposals into agent-ready issues. Use only when invoked as $issue-orchestrator; honor narrower requests such as triage-only.
 disable-model-invocation: true
 ---
 
 # Issue Orchestrator
 
+## Choose the mode
+
+- **Explore:** the request asks to explore, discuss, or pre-check issues, for example `$issue-orchestrator explore`. Complete section 1, then follow [explore mode](references/explore-mode.md) instead of sections 0 and 2–5. Its threads run in the root checkout without worktrees; no code is edited or merged.
+- **Implement (default):** everything below.
+
+Run one mode per invocation; never continue from explore into implementation on your own. The usual label path is `explore` → `agent` → `human`.
+
+## Implementation scope
+
 Explicit invocation authorizes this workflow within the user's scope: one new top-level worker in a separate backend-created worktree per actionable selected issue, followed by orchestrator review, local Git merge, validation, and issue handoff. Honor explicit issue lists, filters, base branches, model preferences, and narrower modes. Triage-only does not launch implementation workers or perform success handoffs. Pushing the integration branch follows the publish mode in section 0; other pushes, PR/MR creation, and closing issues require separate authorization.
 
 ## 0. Settle the publish mode before anything else
 
-Decide the publish mode from the user's request alone, before any tool call:
+Explore runs skip this section. Otherwise, decide the publish mode from the user's request alone, before any tool call:
 
 - **Push:** the request explicitly asks to push before commenting, for example "push changes before commenting resolution on the issues". Each validated integration is pushed before its issue comment (section 4).
 - **Local:** the request explicitly says not to push, for example "keep it local" or "do not push". Nothing is pushed, and comments state that the commit is local/unpublished.
@@ -31,9 +40,9 @@ Use this same utility for identity, issue reads, comments, and labels, and this 
 
 ## 2. Select, understand, and sequence
 
-Default eligibility is the intersection of **open**, **authored by the authenticated user**, **labeled `agent`**, and **not labeled `human`**. Exhaust pagination; a first page or arbitrary high limit is insufficient. Explicit issue lists/filter directions override the corresponding defaults, without expanding to unrelated issues. Never add `agent` merely to select an issue, and never implement a `human` issue under default selection.
+Default eligibility is the intersection of **open**, **authored by the authenticated user**, **labeled `agent`**, and **labeled neither `human` nor `explore`** (an `explore` label means its questions are still open). Exhaust pagination; a first page or arbitrary high limit is insufficient. Explicit issue lists/filter directions override the corresponding defaults, without expanding to unrelated issues. Never add `agent` merely to select an issue, and never implement a `human` issue under default selection.
 
-Read each selected issue's full body and all comments/discussions, exhausting pagination and nested collections. Inspect relevant repository instructions and code; labels alone do not establish intent or readiness. Follow prerequisites for context without silently adding them to implementation scope. Recheck eligibility before launching and before handoff if another actor may have changed the issue.
+Read each selected issue's full body and all comments/discussions, exhausting pagination and nested collections. Inspect relevant repository instructions and code; labels alone do not establish intent or readiness. If the authenticated user's account posted a `## Proposed implementation` comment from explore mode, use the latest one as the agreed scope and decisions, together with any later comments. Check it against the current code, since it records the SHA it was explored at; if it no longer fits, raise that instead of silently redesigning it. Follow prerequisites for context without silently adding them to implementation scope. Recheck eligibility before launching and before handoff if another actor may have changed the issue.
 
 Inspect root HEAD, branch, index, unstaged/untracked edits, and the intended integration branch. Preserve user work; do not reset, discard, stage, commit, or stash their edits without authorization. Establish relevant baseline checks and record pre-existing failures separately. Uncommitted changes are not copied to worker worktrees; if essential to the task, settle their handling before launch.
 

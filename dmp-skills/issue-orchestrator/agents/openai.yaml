@@ -1,6 +1,6 @@
 interface:
   display_name: "Issue Orchestrator"
-  short_description: "Orchestrate issues in T3 or Orca worktree workers"
+  short_description: "Explore or implement issues in T3 or Orca workers"
   default_prompt: "Use $issue-orchestrator to implement eligible issues in separate T3 Code or Orca worktree workers, merge and validate them locally, and hand them back for human review."
 
 policy:

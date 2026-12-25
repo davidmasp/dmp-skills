@@ -180,13 +180,13 @@ uv run scripts/agent_skills.py validate
 
 Use a concise imperative commit subject. Include a body when it helps explain why the change was made.
 
-Always include the Codex co-author trailer in commit messages:
+Always include a co-author trailer for the agent making the commit. Name the active agent, not another one:
 
 ```text
-Co-authored-by: Codex <codex@openai.com>
+Co-authored-by: <agent name> <agent email>
 ```
 
-Example:
+Example for a commit made by Codex:
 
 ```text
 Add skill validation command
